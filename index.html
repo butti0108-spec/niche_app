@@ -1915,6 +1915,13 @@ footer a { color: #ffffff; }
 .chat-on-dark .chat-row.friend .chat-bubble {
   background: var(--blue-soft); border-color: var(--blue-soft); color: var(--ink);
 }
+/* [案内タブとの重なり回避 2026-12-06] 右端固定の「案内」タブ(#lpNavHandle, 幅30px)は
+   1200px未満でのみ表示され、右寄せの友人の吹き出し・名札がタブの下に潜って
+   隠れていた(実機Fold約800px幅で確認)。対話の右寄せ行にタブ幅30px+余白12pxの
+   逃げを持たせ、吹き出しの右端とタブの左端の間に余白を確保する */
+@media (max-width: 1199.98px) {
+  section#setsumei .chat-row.friend { margin-right: 42px; }
+}
 /* 淡青地の上の for チップ: 旧来は白で受けていたが、for は3プラン共通で
    濃紺地+白文字に統一したため、この受けは不要になった (2026-11-01) */
 /* [Q&Aピル] 「答えを見る」ピルの地(blue-soft #e2ecf8)は、淡青帯(#price/#flow)の地と
