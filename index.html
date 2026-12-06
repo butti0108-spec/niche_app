@@ -1915,17 +1915,28 @@ footer a { color: #ffffff; }
 .chat-on-dark .chat-row.friend .chat-bubble {
   background: var(--blue-soft); border-color: var(--blue-soft); color: var(--ink);
 }
-/* [案内タブとの重なり回避 2026-12-06／同日・全体化] 右端固定の「案内」タブ
-   (#lpNavHandle, 幅30px)は1200px未満でのみ表示される。当初は対話の友人の
-   吹き出しだけを逃がしたが、プラン見本の価格表示(50,000円の「円」と
-   「税込・買い切り・月額なし」の末尾)など、右端まで広がる他の要素も同じ
-   重なりを起こすため、逃げをページ全体に効く形へ改めた。.wrap の右パディングを
-   20px→62px(従来20px+タブ幅30px+余白12px)に広げ、全要素の右端がタブの
-   左端から32px以上離れる形に統一する。対話の友人行に個別に入れていた
-   margin-right:42px は、この一律の逃げへ統合して外した(吹き出しの右端位置は
-   従来どおり右から62pxで変わらない) */
+/* [案内タブとの重なり回避 2026-12-06／同日・全体化→左右両対応] 「案内」タブ
+   (#lpNavHandle, 幅30px)は1200px未満でのみ表示され、長押しドラッグで左右
+   どちらにも付け替えられる。当初は対話の友人の吹き出しだけを逃がしたが、
+   プラン見本の価格表示(50,000円の「円」と「税込・買い切り・月額なし」の
+   末尾)など、端まで広がる他の要素も同じ重なりを起こすため、逃げをページ
+   全体に効く形へ改めた。.wrap のタブ側パディングを20px→62px(従来20px+
+   タブ幅30px+余白12px)に広げ、全要素の端がタブから32px以上離れる形に
+   統一する。対話の友人行に個別に入れていた margin-right:42px は、この
+   一律の逃げへ統合して外した(吹き出しの右端位置は従来どおり右から62pxで
+   変わらない)。タブの側はJSが html の data-lpnav-side に写すので、左に
+   付け替えた時は左側の逃げへ切り替わり、右は通常の20pxへ戻る */
 @media (max-width: 1199.98px) {
   .wrap { padding-right: 62px; }
+  html[data-lpnav-side="left"] .wrap { padding-left: 62px; padding-right: 20px; }
+}
+/* [同・スマホ幅の補正] .btn は折り返し禁止のため、「発注システムの作例を
+   触ってみる」のような長いボタンは390px幅で入れ物(タブの逃げ込みで308px)
+   より広くなり、タブまでの余白が14pxまで縮んでいた。スマホ幅では文字と
+   左右パディングを少し詰めて1行に収め、万一溢れる場合も入れ物の中で
+   折り返す形にする */
+@media (max-width: 480px) {
+  .btn { font-size: 1rem; padding: 12px 20px; white-space: normal; max-width: 100%; box-sizing: border-box; }
 }
 /* 淡青地の上の for チップ: 旧来は白で受けていたが、for は3プラン共通で
    濃紺地+白文字に統一したため、この受けは不要になった (2026-11-01) */
@@ -2102,6 +2113,7 @@ section#price .guide-block .guide-btn { margin: 8px 0 12px; }
         function applyHandle() {
           handle.dataset.side = side;
           panel.dataset.side = side;
+          document.documentElement.dataset.lpnavSide = side;
           var w = handle.offsetWidth || 30;
           handle.style.left = (side === 'right' ? window.innerWidth - w : 0) + 'px';
           handle.style.top = clampTop(topPx) + 'px';
@@ -2191,6 +2203,7 @@ section#price .guide-block .guide-btn { margin: 8px 0 12px; }
             var snapTT = clampTop(topPx);
             handle.dataset.side = side;
             panel.dataset.side = side;
+            document.documentElement.dataset.lpnavSide = side;
             handle.classList.add('snapping');
             void handle.offsetWidth;
             handle.style.transform = 'translate(' + (snapTL - g.freeL) + 'px,' + (snapTT - g.freeT) + 'px)';
