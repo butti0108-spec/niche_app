@@ -152,7 +152,11 @@
         .marker { background: linear-gradient(transparent 52%, #8a6508 52%, #8a6508 94%, transparent 94%); color: #fff3c4; }
       }
     </style>
-  </head>
+  <style data-phrase-break="2026-12-09">
+h1,h2,h3,h4,button,.btn,[class*="catch"],[class*="lead"],legend{word-break:auto-phrase;text-wrap:balance}
+p,li,td,th,dd,dt,figcaption,label{word-break:auto-phrase}
+</style>
+</head>
   <body>
     <div class="wrap">
       <header class="page-head">
@@ -176,7 +180,7 @@
           <li><a href="#q6">パソコンやスマホが苦手でも使えますか？</a></li>
           <li><a href="#q7">アプリはどうやってスマホに入れるのですか？アプリストアで探すのですか？</a></li>
           <li><a href="#q8">電波のない場所でも使えますか？</a></li>
-          <li><a href="#q9">今のデータ（紙とデータ）はどうなりますか？</a></li>
+          <li><a href="#q9">今のデータ（紙・Excel）はどうなりますか？</a></li>
           <li><a href="#q10">お客様の個人情報を預けることになりませんか？</a></li>
           <li><a href="#q11">納期はどれくらいですか？</a></li>
           <li><a href="#q12">使い始めてから、項目を増やしたり直したりできますか？</a></li>
@@ -267,7 +271,7 @@
       <h2 class="group"><span class="nw">今のデータと</span><span class="nw">個人情報のこと</span></h2>
 
       <div class="qa" id="q9">
-        <h3 class="qa-q"><span class="nw">Q．今のデータ</span><span class="nw">（紙とデータ）は</span><span class="nw">どうなりますか？</span></h3>
+        <h3 class="qa-q"><span class="nw">Q．今のデータ</span><span class="nw">（紙・Excel）は</span><span class="nw">どうなりますか？</span></h3>
         <div class="qa-a">
           <p>個人情報を消した形で、お渡しいただくのが基本です。</p>
           <p>Excelなどのファイルは、見出しだけが分かるようにして、お客様情報が入っていないコピーを共有いただくか、スクリーンショットをお送りください。紙の台帳の場合は、様式（テンプレート）そのものか、それを写真に撮ったものをお送りいただければ結構です。</p>
@@ -339,18 +343,5 @@
 
       <footer><a href="about.html">事業者情報</a>｜アーチデザイン工房</footer>
     </div>
-  
-<!-- to-top-button -->
-<button id="toTopBtn" type="button" aria-label="ページの先頭へ戻る">&#8593;</button>
-<style>
-#toTopBtn{position:fixed;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;border:none;background:rgba(38,38,38,.82);color:#fff;font-size:22px;line-height:1;cursor:pointer;z-index:9998;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease;box-shadow:0 2px 8px rgba(0,0,0,.28);padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#toTopBtn.show{opacity:1;visibility:visible}
-#toTopBtn:active{background:rgba(38,38,38,.95)}
-@media (max-width:480px){#toTopBtn{right:12px;bottom:12px;width:44px;height:44px;font-size:20px}}
-</style>
-<script>
-(function(){var b=document.getElementById('toTopBtn');if(!b)return;function t(){if(window.scrollY>300||document.documentElement.scrollTop>300){b.classList.add('show')}else{b.classList.remove('show')}}window.addEventListener('scroll',t,{passive:true});t();b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});b.addEventListener('contextmenu',function(e){e.preventDefault()});})();
-</script>
-<!-- /to-top-button -->
-</body>
+  </body>
 </html>
