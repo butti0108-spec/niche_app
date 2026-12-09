@@ -151,7 +151,10 @@
       @media (prefers-color-scheme: dark) {
         .marker { background: linear-gradient(transparent 52%, #8a6508 52%, #8a6508 94%, transparent 94%); color: #fff3c4; }
       }
-    </style>
+    
+/* readability 2026-12-09: marker highlight for the key promise */
+.hl { background: linear-gradient(transparent 62%, rgba(255,205,64,.55) 62%) !important; padding: 0 .08em; font-weight: 700 !important; border-radius: 2px; }
+</style>
   <style data-phrase-break="2026-12-09">
 h1,h2,h3,h4,button,.btn,[class*="catch"],[class*="lead"],legend{word-break:auto-phrase;text-wrap:balance}
 p,li,td,th,dd,dt,figcaption,label{word-break:auto-phrase}
@@ -202,7 +205,7 @@ p,li,td,th,dd,dt,figcaption,label{word-break:auto-phrase}
       <div class="qa" id="q1">
         <h3 class="qa-q"><span class="nw">Q．本当に</span><span class="nw">この金額だけですか？</span><span class="nw">追加料金は</span><span class="nw">発生しませんか？</span></h3>
         <div class="qa-a">
-          <p>はい。お支払いは、この金額だけです。買い切りで、月額費用もかかりません。</p>
+          <p>はい。<strong>お支払いは、この金額だけ</strong>です。買い切りで、<span class="hl">月額費用もかかりません。</span></p>
           <p>範囲を超えるご希望がある場合は、着手前に金額をご説明し、ご承諾いただいてから進めます。ご承諾なく追加料金が発生することはありません。詳しくは<a href="terms.html#art1">規約の第1条（金額とお支払い）</a>をご覧ください。段階ごとの違いは<a href="index.html#price">料金のご案内</a>にまとめています。</p>
           <p class="qa-back"><a href="index.html#from-q1">← 本文のこの場所に戻る</a></p>
         </div>
@@ -213,7 +216,7 @@ p,li,td,th,dd,dt,figcaption,label{word-break:auto-phrase}
       <div class="qa" id="q2">
         <h3 class="qa-q"><span class="nw">Q．本当に</span><span class="nw">無料で</span><span class="nw">作ってもらえるのですか？</span></h3>
         <div class="qa-a">
-          <p>はい。<span class="marker">購入されなければ、制作費は発生しません。</span>試作品を実際に使っていただいてから、購入されるかどうかをご判断いただけます。</p>
+          <p>はい。<span class="marker"><span class="hl">購入されなければ、制作費は発生しません。</span></span>試作品を実際に使っていただいてから、購入されるかどうかをご判断いただけます。</p>
           <p>一つだけ条件があります。購入されなかった場合、当工房が保有するお客様固有の情報を除去し、一般化したアプリを制作サンプルとして再利用させていただきます。この条件は、制作を始める前に明示して、ご同意いただいてから作ります。詳しくは<a href="terms.html#art2">規約の第2条（無料試作品と試用期間）</a>と<a href="terms.html#art4">第4条（購入されなかった場合の取り扱い）</a>をご覧ください。</p>
           <p class="qa-back"><a href="index.html#from-q2">← 本文のこの場所に戻る</a></p>
         </div>
@@ -222,7 +225,7 @@ p,li,td,th,dd,dt,figcaption,label{word-break:auto-phrase}
       <div class="qa" id="q3">
         <h3 class="qa-q"><span class="nw">Q．試用中に</span><span class="nw">直してほしい</span><span class="nw">ところが</span><span class="nw">あったら？</span></h3>
         <div class="qa-a">
-          <p><span class="marker">正常に使えない不具合は、無料で修正します。</span></p>
+          <p><span class="marker"><strong>正常に使えない不具合は、無料で修正</strong>します。</span></p>
           <p>表示文字の変更や画面配置など、個別の変更・調整のご希望は、ご入金確認後に対応します。詳しくは<a href="terms.html#art2">規約の第2条（無料試作品と試用期間）</a>と<a href="terms.html#art3">第3条（購入後の修正）</a>をご覧ください。</p>
           <p class="qa-back"><a href="index.html#from-q3">← 本文のこの場所に戻る</a></p>
         </div>
@@ -231,7 +234,7 @@ p,li,td,th,dd,dt,figcaption,label{word-break:auto-phrase}
       <div class="qa" id="q4">
         <h3 class="qa-q"><span class="nw">Q．購入したら、</span><span class="nw">データは</span><span class="nw">どうなりますか？</span></h3>
         <div class="qa-a">
-          <p>記録は、そのまま引き継がれます。</p>
+          <p><strong>記録は、そのまま引き継がれます。</strong></p>
           <p>記録はお使いの端末の中に保存され、購入後も同じアプリのまま正規版に更新されます。端末へのインストールの前には、記録をファイルに保存するバックアップの方法をご案内します。</p>
           <p class="qa-back"><a href="index.html#from-q4">← 本文のこの場所に戻る</a></p>
         </div>
@@ -240,7 +243,7 @@ p,li,td,th,dd,dt,figcaption,label{word-break:auto-phrase}
       <div class="qa" id="q5">
         <h3 class="qa-q"><span class="nw">Q．なぜ</span><span class="nw">無料で</span><span class="nw">作れるのですか？</span></h3>
         <div class="qa-a">
-          <p>購入されなかった試作品も、工房の資産になるからです。</p>
+          <p><strong>購入されなかった試作品も、工房の資産になる</strong>からです。</p>
           <p>お客様固有の情報を除去し、一般化したアプリは、次のお客様への制作サンプル（カタログ）に加わります。実際に操作できるサンプルが増えることが、工房にとっても意味があるため、無料でお作りできます。</p>
           <p class="qa-back"><a href="index.html#from-q5">← 本文のこの場所に戻る</a></p>
         </div>
@@ -291,7 +294,7 @@ p,li,td,th,dd,dt,figcaption,label{word-break:auto-phrase}
       <div class="qa" id="q10">
         <h3 class="qa-q"><span class="nw">Q．お客様の</span><span class="nw">個人情報を</span><span class="nw">預けることに</span><span class="nw">なりませんか？</span></h3>
         <div class="qa-a">
-          <p>データは、お使いの端末の中に保存されます。外部のサーバーへ送られることはありません。</p>
+          <p>データは、お使いの端末の中に保存されます。<strong>外部のサーバーへ送られることはありません。</strong></p>
           <p>データの移し方も、見出しだけが分かる形でお渡しいただくのが基本です。ご要望があれば、許可をいただいた上でそのままお預かりすることもできます。その場合も、変換のためだけに使い、作業後はこちらのコピーを削除します。お見せになりたくない場合は、無理にお預かりしません。データの扱いの決まりは、<a href="terms.html#art6">規約の第6条（データの保存と扱い）</a>と<a href="terms.html#art7">第7条（今お使いのデータの移し方）</a>にまとめています。</p>
           <p class="qa-back"><a href="index.html#from-q10">← 本文のこの場所に戻る</a></p>
         </div>
@@ -302,7 +305,7 @@ p,li,td,th,dd,dt,figcaption,label{word-break:auto-phrase}
       <div class="qa" id="q11">
         <h3 class="qa-q"><span class="nw">Q．納期は</span><span class="nw">どれくらい</span><span class="nw">ですか？</span></h3>
         <div class="qa-a">
-          <p>試作品は、仕様が決まってから最短2〜3日でお渡しします。</p>
+          <p>試作品は、仕様が決まってから<strong>最短2〜3日</strong>でお渡しします。</p>
           <p>この2〜3日は試作品をお渡しするまでの目安で、完成・納品までの日数ではありません。</p>
           <p>その後の確認と修正を含めた全体の期間は、ご要望の内容によって変わります。試用期間の扱いなどは、<a href="terms.html#art2">規約の第2条（無料試作品と試用期間）</a>にまとめています。</p>
           <p class="qa-back"><a href="index.html#from-q11">← 本文のこの場所に戻る</a></p>
@@ -312,7 +315,7 @@ p,li,td,th,dd,dt,figcaption,label{word-break:auto-phrase}
       <div class="qa" id="q12">
         <h3 class="qa-q"><span class="nw">Q．使い始めてから、</span><span class="nw">項目を</span><span class="nw">増やしたり</span><span class="nw">直したり</span><span class="nw">できますか？</span></h3>
         <div class="qa-a">
-          <p>購入後は、当初に合意した仕様の範囲内で、回数の上限なく対応します。</p>
+          <p>購入後は、当初に合意した仕様の範囲内で、<span class="hl">回数の上限なく対応</span>します。</p>
           <p>無料試用中は、正常に使えない不具合を無料で修正します。表示の変更や個別の調整は、ご入金確認後の対応となります。</p>
           <p>新しい項目や機能の追加は、当初の範囲を超えるため、内容に応じて別途ご相談となります。詳しくは<a href="terms.html#art3">規約の第3条（購入後の修正）</a>をご覧ください。</p>
           <p class="qa-back"><a href="index.html#from-q12">← 本文のこの場所に戻る</a></p>
@@ -322,7 +325,7 @@ p,li,td,th,dd,dt,figcaption,label{word-break:auto-phrase}
       <div class="qa" id="q13">
         <h3 class="qa-q"><span class="nw">Q．保守契約は</span><span class="nw">必要ですか？</span></h3>
         <div class="qa-a">
-          <p>必要ありません。</p>
+          <p><strong>必要ありません。</strong></p>
           <p>買い切りで、月額費用はかかりません。記録はCSVで書き出して、控えを取ることもできます。</p>
           <p class="qa-back"><a href="index.html#from-q13">← 本文のこの場所に戻る</a></p>
         </div>
