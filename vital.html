@@ -190,6 +190,76 @@
       @media (prefers-color-scheme: dark) {
         .marker { background: linear-gradient(transparent 52%, #8a6508 52%, #8a6508 94%, transparent 94%); color: #fff3c4; }
       }
+
+      /* ---------- インストール案内 (2026-12-24) ---------- */
+      .install { margin: 34px 0 6px; text-align: center; }
+      .install-open {
+        display: inline-block; background: var(--navy); color: #fff;
+        font-family: inherit; font-weight: 800; font-size: 1.125rem;
+        border: none; border-radius: 999px; padding: 14px 40px;
+        cursor: pointer; white-space: nowrap;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .install-open .install-arrow { display: inline-block; margin-left: 8px; transition: transform .25s ease; }
+      .install-open[aria-expanded="true"] .install-arrow { transform: rotate(180deg); }
+      .install-note { font-size: 14px; color: var(--ink-3); margin: 10px 0 0; }
+      .install-body {
+        margin: 20px auto 0; max-width: 560px; text-align: left;
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 22px 22px 8px;
+      }
+      .os-tabs { display: flex; gap: 10px; margin: 0 0 20px; }
+      .os-tab {
+        flex: 1 1 0; font-family: inherit; font-weight: 800; font-size: 1rem;
+        padding: 12px 6px; border-radius: 999px; cursor: pointer;
+        background: var(--surface); color: var(--navy); border: 2px solid var(--navy);
+        white-space: nowrap; -webkit-tap-highlight-color: transparent;
+      }
+      .os-tab[aria-selected="true"] { background: var(--navy); color: #fff; }
+      .os-panel .install-app-btn {
+        display: block; text-align: center; background: var(--navy); color: #fff;
+        font-weight: 800; font-size: 1.125rem; text-decoration: none;
+        border-radius: 999px; padding: 14px 20px; margin: 0 0 18px; white-space: nowrap;
+      }
+      ol.install-steps { margin: 0 0 6px; padding: 0; list-style: none; counter-reset: istep; }
+      ol.install-steps li {
+        counter-increment: istep; position: relative;
+        padding: 2px 0 14px 52px; line-height: 1.8;
+      }
+      ol.install-steps li::before {
+        content: counter(istep); position: absolute; left: 0; top: 0;
+        width: 38px; height: 38px; border-radius: 50%;
+        background: var(--navy); color: #fff; font-weight: 800; font-size: 1.0625rem;
+        display: flex; align-items: center; justify-content: center; line-height: 1;
+      }
+      ol.install-steps .share-glyph {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 1.5em; height: 1.5em; vertical-align: -0.35em; margin: 0 2px;
+        border: 1.5px solid var(--navy); border-radius: 5px; color: var(--navy);
+        font-weight: 800; line-height: 1;
+      }
+      .home-mock {
+        margin: 8px auto 4px; max-width: 300px; text-align: center;
+        background: linear-gradient(160deg, #274b73, #122a5c);
+        border-radius: 20px; padding: 26px 16px 20px;
+      }
+      .home-mock svg {
+        display: block; width: 76px; height: 76px; margin: 0 auto 8px;
+        border-radius: 18px; box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+      }
+      .home-mock .home-app-name { color: #fff; font-weight: 700; font-size: 14px; line-height: 1.5; }
+      .home-cap { text-align: center; font-size: 1rem; margin: 12px 0 4px; }
+      .install-done {
+        background: #f3edda; border-radius: var(--radius);
+        padding: 12px 18px; margin: 14px 0 16px; font-size: 1rem;
+      }
+      .install-more { text-align: center; font-size: 14px; color: var(--ink-3); margin: 0 0 16px; }
+      .install-more a { color: var(--navy); font-weight: 700; }
+      ul.can li a.install-jump { color: var(--navy); font-weight: 700; }
+      @media (max-width: 380px) {
+        .os-tab { font-size: 0.9375rem; padding: 12px 2px; }
+        .install-body { padding: 18px 16px 4px; }
+      }
     </style>
   </head>
   <body>
@@ -209,6 +279,51 @@
         <p class="cap">※サンプルの記録が入った状態で開きます。登録は不要です。</p>
       </div>
 
+      <div class="install" id="install">
+        <button class="install-open" id="installOpen" type="button" aria-expanded="false" aria-controls="installBody">インストールはこちら<span class="install-arrow" aria-hidden="true">▾</span></button>
+        <p class="install-note">ホーム画面に入れておくと、次からはアイコンを押すだけで開けます。</p>
+        <div class="install-body" id="installBody" hidden>
+          <div class="os-tabs" role="tablist" aria-label="お使いのスマホの種類">
+            <button class="os-tab" id="tabAndroid" type="button" role="tab" aria-selected="true" aria-controls="panelAndroid">Androidの方</button>
+            <button class="os-tab" id="tabIphone" type="button" role="tab" aria-selected="false" aria-controls="panelIphone">iPhoneの方</button>
+          </div>
+
+          <div class="os-panel" id="panelAndroid" role="tabpanel" aria-labelledby="tabAndroid">
+            <a class="install-app-btn" href="https://butti0108-spec.github.io/vital-record-notebook/index.html" target="_blank" rel="noopener">アプリを開く</a>
+            <ol class="install-steps">
+              <li>上のボタンで、アプリをChromeで開きます</li>
+              <li>右上のメニュー（︙）を押します</li>
+              <li>「アプリをインストール」または「ホーム画面に追加」を押します</li>
+              <li>確認の画面が出たら「インストール」を押します</li>
+            </ol>
+            <div class="home-mock" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="76" height="76" aria-hidden="true"><rect width="512" height="512" rx="104" fill="#1759a7"/><circle cx="256" cy="256" r="174" fill="#ffffff" opacity=".13"/><path d="M42 270h93l39-91 67 183 71-250 56 158h102" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div class="home-app-name">バイタル記録</div>
+            </div>
+            <p class="home-cap">ホーム画面に、このアイコンが出ます。</p>
+            <p class="install-done">アイコンが出たら、インストールは完了です。次からは、<strong>このアイコンをタップすれば開きます</strong>。</p>
+          </div>
+
+          <div class="os-panel" id="panelIphone" role="tabpanel" aria-labelledby="tabIphone" hidden>
+            <a class="install-app-btn" href="https://butti0108-spec.github.io/vital-record-notebook/index.html" target="_blank" rel="noopener">アプリを開く</a>
+            <ol class="install-steps">
+              <li>上のボタンで、アプリをSafariで開きます</li>
+              <li>画面下の「共有」ボタン（<span class="share-glyph" aria-hidden="true">↑</span>四角に上向き矢印）を押します</li>
+              <li>出てきた一覧を下に動かして、「ホーム画面に追加」を押します</li>
+              <li>右上の「追加」を押します</li>
+            </ol>
+            <div class="home-mock" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="76" height="76" aria-hidden="true"><rect width="512" height="512" rx="104" fill="#1759a7"/><circle cx="256" cy="256" r="174" fill="#ffffff" opacity=".13"/><path d="M42 270h93l39-91 67 183 71-250 56 158h102" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div class="home-app-name">バイタル記録</div>
+            </div>
+            <p class="home-cap">ホーム画面に、このアイコンが出ます。</p>
+            <p class="install-done">アイコンが出たら、インストールは完了です。次からは、<strong>このアイコンをタップすれば開きます</strong>。</p>
+          </div>
+
+          <p class="install-more">図つきの詳しい手順は、<a href="guide.html">使い方・データの移し方</a>にもまとめました。</p>
+        </div>
+      </div>
+
       <div class="back-top">
         <a href="https://butti0108-spec.github.io/niche_app/">カスタムアプリ工房のご案内を見る</a>
       </div>
@@ -226,6 +341,7 @@
         <li><span class="marker">大きくて見やすい画面</span>
         </li>
         <li>ホーム画面に入れて、アプリとしてご利用いただけます
+          <small><a class="install-jump" href="#install">入れ方はこちら</a>（上の「インストールはこちら」からも開けます）</small>
         </li>
         <li><span class="marker">記録は、お使いの端末の中に保存されます</span>
         </li>
@@ -271,6 +387,45 @@
 
       <footer><a href="about.html">事業者情報</a>｜アーチデザイン工房</footer>
     </div>
+    <script>
+      (function () {
+        var openBtn = document.getElementById("installOpen");
+        var body = document.getElementById("installBody");
+        if (!openBtn || !body) return;
+        var tabAndroid = document.getElementById("tabAndroid");
+        var tabIphone = document.getElementById("tabIphone");
+        var panelAndroid = document.getElementById("panelAndroid");
+        var panelIphone = document.getElementById("panelIphone");
+
+        function selectOS(iphone) {
+          tabAndroid.setAttribute("aria-selected", iphone ? "false" : "true");
+          tabIphone.setAttribute("aria-selected", iphone ? "true" : "false");
+          panelAndroid.hidden = iphone;
+          panelIphone.hidden = !iphone;
+        }
+        tabAndroid.addEventListener("click", function () { selectOS(false); });
+        tabIphone.addEventListener("click", function () { selectOS(true); });
+
+        // 開いた人のスマホに合わせて、最初に開く手順を寄せておく
+        var ua = navigator.userAgent || "";
+        if (/iPhone|iPad|iPod/i.test(ua)) selectOS(true);
+
+        function setOpen(open) {
+          body.hidden = !open;
+          openBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        openBtn.addEventListener("click", function () {
+          setOpen(body.hidden);
+        });
+
+        // 「入れ方はこちら」など #install へのリンクからも開く
+        var jumps = document.querySelectorAll('a[href="#install"]');
+        for (var i = 0; i < jumps.length; i++) {
+          jumps[i].addEventListener("click", function () { setOpen(true); });
+        }
+        if (location.hash === "#install") setOpen(true);
+      })();
+    </script>
   
 <!-- to-top-button -->
 <button id="toTopBtn" type="button" aria-label="ページの先頭へ戻る">&#8593;</button>
