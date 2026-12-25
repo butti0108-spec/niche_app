@@ -43,6 +43,19 @@
   .bar-lb{font-size:12px;color:var(--sub);margin-top:6px}
   .bar-col.now .bar-lb{font-weight:700;color:var(--accent-deep)}
   .bar-col.now .bar-val{color:var(--accent-deep)}
+  .donut-flex{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .donut{width:172px;height:172px;border-radius:50%;position:relative;flex:none;margin:4px auto}
+  .donut-hole{position:absolute;inset:27%;background:var(--surface);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.35}
+  .donut-hole .dl{font-size:11px;font-weight:700;color:var(--sub)}
+  .donut-hole .dv{font-size:17px;font-weight:700}
+  .legend{flex:1;min-width:200px}
+  .lg-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .lg-row:last-child{border-bottom:none}
+  .dot{width:12px;height:12px;border-radius:3px;flex:none}
+  .lg-name{flex:1;font-weight:700}
+  .lg-val{text-align:right;white-space:nowrap}
+  .lg-val small{color:var(--sub);font-weight:700}
+  .linechart svg{width:100%;height:auto;display:block}
   .rec{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
   .rec .dt{font-size:13px;color:var(--sub);white-space:nowrap}
   .rec .mn{font-weight:700;flex:1}
@@ -89,6 +102,20 @@
   <h2>月別の売上（直近6か月）</h2>
   <div class="chart" id="chart"></div>
   <p class="note" style="margin:6px 0 0">濃い色のバーが今月です。今月の記録を変えると、今月のバーも一緒に変わります。</p>
+</div>
+
+<!-- メニュー別 円グラフ -->
+<div class="card noprint">
+  <h2>メニュー別の割合（今月）</h2>
+  <div id="donut-box"></div>
+  <p class="note" style="margin:8px 0 0">今月の売上を、メニューごとの割合で見たものです。記録を変えると、割合もその場で変わります。</p>
+</div>
+
+<!-- 月別 折れ線グラフ -->
+<div class="card noprint">
+  <h2>売上の推移（直近6か月）</h2>
+  <div class="linechart" id="line-chart"></div>
+  <p class="note" style="margin:6px 0 0">月ごとの合計をつないだ折れ線です。今月の記録を変えると、右端の点も一緒に動きます。</p>
 </div>
 
 <!-- 日々の記録 -->
@@ -214,6 +241,58 @@ function renderChart(){
       '<div class="bar-lb">' + Number(ym.split('-')[1]) + '月</div></div>';
   }).join('');
 }
+var PALETTE = ['#565a9e','#3e4176','#8a8fc4','#b9bce0','#5f8f7d','#c09a5e'];
+function menuTotals(){
+  var list = monthRecords(nowYm());
+  var byMenu = {};
+  list.forEach(function(r){ if(!byMenu[r.menu]) byMenu[r.menu] = {count:0, total:0}; byMenu[r.menu].count++; byMenu[r.menu].total += r.amount; });
+  var names = Object.keys(byMenu).sort(function(a,b){ return byMenu[b].total - byMenu[a].total; });
+  return {list:list, byMenu:byMenu, names:names, total:sumOf(list)};
+}
+function renderDonut(){
+  var d = menuTotals();
+  var box = document.getElementById('donut-box');
+  if(!d.names.length || !d.total){ box.innerHTML = '<p>今月の記録はまだありません。</p>'; return; }
+  var acc = 0, segs = [];
+  d.names.forEach(function(n, i){
+    var pct = d.byMenu[n].total / d.total * 100;
+    segs.push(PALETTE[i % PALETTE.length] + ' ' + acc.toFixed(2) + '% ' + (acc + pct).toFixed(2) + '%');
+    acc += pct;
+  });
+  var legend = d.names.map(function(n, i){
+    var pct = Math.round(d.byMenu[n].total / d.total * 100);
+    return '<div class="lg-row"><span class="dot" style="background:' + PALETTE[i % PALETTE.length] + '"></span>' +
+      '<span class="lg-name">' + esc(n) + '</span>' +
+      '<span class="lg-val">' + yen(d.byMenu[n].total) + ' <small>' + pct + '%</small></span></div>';
+  }).join('');
+  box.innerHTML = '<div class="donut-flex"><div class="donut" style="background:conic-gradient(' + segs.join(',') + ')">' +
+    '<div class="donut-hole"><span class="dl">今月の合計</span><span class="dv">' + d.total.toLocaleString('ja-JP') + '円</span></div></div>' +
+    '<div class="legend">' + legend + '</div></div>';
+}
+function renderLine(){
+  var months = recentMonths();
+  var totals = months.map(function(ym){ return sumOf(monthRecords(ym)); });
+  var max = Math.max.apply(null, totals.concat([1]));
+  var W = 340, H = 196, L = 30, R = 30, T = 26, B = 30;
+  var iw = W - L - R, ih = H - T - B;
+  var pts = totals.map(function(t, i){
+    return {x: L + (iw * i / (totals.length - 1)), y: T + ih - (t / max * ih), t: t, ym: months[i]};
+  });
+  var line = pts.map(function(p){ return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+  var area = L + ',' + (T + ih) + ' ' + line + ' ' + (L + iw) + ',' + (T + ih);
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="直近6か月の売上推移">';
+  svg += '<line x1="' + L + '" y1="' + (T + ih) + '" x2="' + (L + iw) + '" y2="' + (T + ih) + '" stroke="#dcdce8" stroke-width="1.5"/>';
+  svg += '<polygon points="' + area + '" fill="#565a9e" opacity="0.10"/>';
+  svg += '<polyline points="' + line + '" fill="none" stroke="#565a9e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  pts.forEach(function(p, i){
+    var isNow = (p.ym === nowYm());
+    svg += '<text x="' + p.x + '" y="' + (p.y - 10) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + (isNow ? '#3e4176' : '#6d7089') + '">' + (p.t ? Math.round(p.t / 1000) + '千円' : '0円') + '</text>';
+    svg += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (isNow ? 5 : 4) + '" fill="' + (isNow ? '#3e4176' : '#565a9e') + '" stroke="#fff" stroke-width="1.5"/>';
+    svg += '<text x="' + p.x + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12" font-weight="' + (isNow ? '700' : '400') + '" fill="' + (isNow ? '#3e4176' : '#6d7089') + '">' + Number(p.ym.split('-')[1]) + '月</text>';
+  });
+  svg += '</svg>';
+  document.getElementById('line-chart').innerHTML = svg;
+}
 function renderRecords(){
   var list = monthRecords(nowYm()).slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; });
   var box = document.getElementById('rec-list');
@@ -258,7 +337,7 @@ function renderReport(){
   html += '</table>';
   document.getElementById('report-body').innerHTML = html;
 }
-function renderAll(){ renderSummary(); renderBreakdown(); renderChart(); renderRecords(); renderReport(); }
+function renderAll(){ renderSummary(); renderBreakdown(); renderChart(); renderDonut(); renderLine(); renderRecords(); renderReport(); }
 var menuSel = document.getElementById('r-menu');
 menuSel.innerHTML = MENUS.map(function(m){ return '<option>' + esc(m.name) + '</option>'; }).join('');
 menuSel.addEventListener('change', function(){
