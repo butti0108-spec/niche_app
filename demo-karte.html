@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サロン・カルテ（作例）｜顧客カルテ＆来店履歴</title>
+<style>
+  :root{--accent:#a35d7a;--accent-deep:#7e4258;--bg:#faf6f3;--surface:#fff;--ink:#2b2622;--sub:#6f655c;--line:#e5d9d2;--chip:#f6e8ee}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Zen Kaku Gothic New",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px 48px}
+  header{padding:22px 0 6px}
+  .demo-badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent-deep);border:1px solid var(--accent);border-radius:999px;padding:2px 12px;background:#fff}
+  h1{font-size:26px;margin:8px 0 2px}
+  .catch{color:var(--sub);margin:0 0 6px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:10px 0 4px}
+  input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:64px}
+  .btn{display:inline-block;width:100%;text-align:center;background:var(--accent);color:#fff;font-weight:700;font-size:16px;border:none;border-radius:999px;padding:13px 20px;cursor:pointer;margin-top:14px}
+  .btn.sub{background:#fff;color:var(--accent-deep);border:1px solid var(--accent)}
+  .btn.small{width:auto;padding:8px 18px;font-size:14px;margin-top:8px}
+  .cust{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0;cursor:pointer}
+  .cust .nm{font-size:18px;font-weight:700}
+  .cust .meta{font-size:13px;color:var(--sub)}
+  .chip{display:inline-block;background:var(--chip);color:var(--accent-deep);border-radius:999px;font-size:12px;padding:1px 10px;margin:2px 4px 2px 0}
+  .visit{border-top:1px solid var(--line);padding:12px 0}
+  .visit:first-of-type{border-top:none}
+  .visit .dt{font-weight:700}
+  .visit .mn{color:var(--accent-deep);font-weight:700}
+  .visit p{margin:4px 0}
+  .visit .nx{background:#fdf3e7;border-radius:10px;padding:8px 12px;font-size:14px}
+  .kv{font-size:15px}
+  .kv b{color:var(--sub);font-weight:700;margin-right:8px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+  .toolbar .btn{flex:1;min-width:150px}
+  .hidden{display:none}
+  .note{font-size:13px;color:var(--sub)}
+  footer{margin-top:28px;font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px}
+  .backlink{display:inline-block;margin:6px 0 0;color:var(--accent-deep);font-weight:700;cursor:pointer;background:none;border:none;font-size:15px;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="demo-badge">作例 ― 架空のお店のデータです</span>
+  <h1>サロン・カルテ</h1>
+  <p class="catch">顧客カルテ＆来店履歴 ― 接客の前に、前回の内容と好みを確認できる形です。</p>
+</header>
+
+<!-- 一覧画面 -->
+<div id="view-list">
+  <div class="card">
+    <label for="q">お客様を検索（名前・ふりがな）</label>
+    <input id="q" type="search" placeholder="例：やまだ">
+    <div class="toolbar">
+      <button class="btn sub" id="btn-add-cust" type="button">＋ 新しいお客様を登録</button>
+      <button class="btn sub" id="btn-csv" type="button">CSVで書き出す</button>
+    </div>
+  </div>
+  <div id="cust-list"></div>
+  <p class="note">お客様の名前を押すと、カルテ（基本情報と来店履歴）が開きます。試しに入力した内容は、この端末の中だけに保存されます。</p>
+</div>
+
+<!-- 新規顧客フォーム -->
+<div id="view-newcust" class="hidden">
+  <div class="card">
+    <h2 style="margin:4px 0 6px;font-size:20px">新しいお客様の登録</h2>
+    <label>お名前</label><input id="nc-name" type="text" placeholder="例：山田 花子">
+    <label>ふりがな</label><input id="nc-kana" type="text" placeholder="例：やまだ はなこ">
+    <label>電話番号</label><input id="nc-tel" type="tel" placeholder="例：090-0000-0000">
+    <label>好み・スタイル</label><input id="nc-pref" type="text" placeholder="例：短めの前髪／静かな接客が好み">
+    <label>注意点</label><input id="nc-caution" type="text" placeholder="例：カラー剤でかぶれたことがある">
+    <button class="btn" id="nc-save" type="button">登録する</button>
+    <button class="btn sub" id="nc-cancel" type="button">戻る</button>
+  </div>
+</div>
+
+<!-- カルテ詳細 -->
+<div id="view-detail" class="hidden">
+  <button class="backlink" id="btn-back" type="button">← お客様一覧へ戻る</button>
+  <div class="card">
+    <h2 id="d-name" style="margin:2px 0 6px;font-size:22px"></h2>
+    <p class="kv" id="d-basic"></p>
+    <p class="kv"><b>好み</b><span id="d-pref"></span></p>
+    <p class="kv"><b>注意点</b><span id="d-caution"></span></p>
+  </div>
+  <div class="card">
+    <h3 style="margin:2px 0 8px;font-size:18px">来店履歴</h3>
+    <div id="d-visits"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin:2px 0 6px;font-size:18px">来店を追加</h3>
+    <label>日付</label><input id="v-date" type="date">
+    <label>メニュー</label>
+    <select id="v-menu"><option>カット</option><option>カット＋カラー</option><option>カラー</option><option>パーマ</option><option>トリートメント</option><option>ヘッドスパ</option></select>
+    <label>担当</label><input id="v-staff" type="text" placeholder="例：田中">
+    <label>内容メモ</label><textarea id="v-note" placeholder="例：前髪を眉上に。次回は毛先のダメージを見て判断。"></textarea>
+    <label>次回への申し送り</label><textarea id="v-next" placeholder="例：根元の伸び具合を確認してからカラーの色味を相談。"></textarea>
+    <button class="btn" id="v-save" type="button">来店を追加する</button>
+  </div>
+</div>
+
+<div class="card">
+  <p class="note" style="margin:0">この作例は、はじめはサンプルデータが入っています。ご自身で追加した内容はこの端末に保存されます。最初の状態に戻す時は、下のボタンを押してください。</p>
+  <button class="btn sub small" id="btn-reset" type="button">サンプルの状態に戻す</button>
+</div>
+
+<footer>
+  <p>これはアーチデザイン工房の作例です。お客様の実物ではなく、架空のお店・架空のお客様のデータで作っています。項目・色・レイアウトは、ご用途に合わせて変更できます。</p>
+</footer>
+</div>
+
+<script>
+var KEY = 'demo-karte-v1';
+var SAMPLE = [
+  {id:1, name:'山田 花子', kana:'やまだ はなこ', tel:'090-1111-2222', pref:'前髪は短め。静かな接客が好み', caution:'カラー剤でかぶれたことがある（低刺激の薬剤を使う）',
+   visits:[
+     {date:'2026-12-10', menu:'カット＋カラー', staff:'田中', note:'根元カラー＋毛先は色味を補正。前髪は眉上。', next:'次回は2か月後を目安に。伸び具合を見て全体カラーを相談。'},
+     {date:'2026-10-08', menu:'カット', staff:'田中', note:'毛先を3cm整えた。まとまりやすい長さに。', next:'カラーの色落ちを見て、次回はカラーも一緒に。'}
+   ]},
+  {id:2, name:'佐藤 健一', kana:'さとう けんいち', tel:'080-3333-4444', pref:'さっぱり短め。平日の夕方が来やすい', caution:'特になし',
+   visits:[
+     {date:'2026-12-18', menu:'カット', staff:'佐々木', note:'全体を短めに。耳まわりはすっきり。', next:'1か月後にカット目安。'},
+     {date:'2026-11-20', menu:'カット＋ヘッドスパ', staff:'佐々木', note:'仕事帰りで疲れ気味。スパで頭皮ケア。', next:'次回もスパを提案してみる。'}
+   ]},
+  {id:3, name:'鈴木 美咲', kana:'すずき みさき', tel:'070-5555-6666', pref:'巻き髪が好き。明るめの色味', caution:'妊娠中のため、香りの強い薬剤は控える',
+   visits:[
+     {date:'2026-12-05', menu:'トリートメント', staff:'田中', note:'乾燥が強いので集中ケア。ホームケアの方法も案内。', next:'体調を見ながら、次回はカットの相談。'}
+   ]},
+  {id:4, name:'高橋 直子', kana:'たかはし なおこ', tel:'090-7777-8888', pref:'白髪をぼかすカラー希望', caution:'金属アレルギー（アクセサリーでかぶれる）',
+   visits:[
+     {date:'2026-12-15', menu:'カラー', staff:'田中', note:'白髪ぼかしのハイライトを細めに入れた。', next:'次回は根元の伸びを見て、ハイライトの足し方を調整。'},
+     {date:'2026-10-30', menu:'カット＋カラー', staff:'田中', note:'初めての来店。全体の色味を明るめに統一。', next:'色の持ち具合を次回確認。'}
+   ]}
+];
+var data, currentId = null;
+function load(){ try{ var raw = localStorage.getItem(KEY); data = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SAMPLE)); }catch(e){ data = JSON.parse(JSON.stringify(SAMPLE)); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function show(id){ ['view-list','view-newcust','view-detail'].forEach(function(v){ document.getElementById(v).classList.toggle('hidden', v !== id); }); window.scrollTo(0,0); }
+function renderList(){
+  var q = document.getElementById('q').value.trim();
+  var box = document.getElementById('cust-list');
+  var items = data.filter(function(c){ return !q || c.name.indexOf(q) >= 0 || c.kana.indexOf(q) >= 0; });
+  if(!items.length){ box.innerHTML = '<div class="card"><p>該当するお客様がいません。</p></div>'; return; }
+  box.innerHTML = items.map(function(c){
+    var last = c.visits.length ? c.visits[0].date : '来店記録なし';
+    return '<button class="cust" type="button" data-id="' + c.id + '"><span class="nm">' + esc(c.name) + ' 様</span><br>' +
+      '<span class="meta">来店 ' + c.visits.length + ' 回／最終来店 ' + esc(last) + '</span><br>' +
+      '<span class="chip">' + esc(c.pref) + '</span></button>';
+  }).join('');
+  box.querySelectorAll('.cust').forEach(function(b){ b.addEventListener('click', function(){ openDetail(Number(b.getAttribute('data-id'))); }); });
+}
+function openDetail(id){
+  var c = data.find(function(x){ return x.id === id; }); if(!c) return;
+  currentId = id;
+  document.getElementById('d-name').textContent = c.name + ' 様';
+  document.getElementById('d-basic').innerHTML = '<b>ふりがな</b>' + esc(c.kana) + '　<b>電話</b>' + esc(c.tel);
+  document.getElementById('d-pref').textContent = c.pref || '―';
+  document.getElementById('d-caution').textContent = c.caution || '―';
+  document.getElementById('d-visits').innerHTML = c.visits.length ? c.visits.map(function(v){
+    return '<div class="visit"><span class="dt">' + esc(v.date) + '</span>　<span class="mn">' + esc(v.menu) + '</span>（担当：' + esc(v.staff) + '）' +
+      '<p>' + esc(v.note) + '</p>' + (v.next ? '<p class="nx">次回への申し送り：' + esc(v.next) + '</p>' : '') + '</div>';
+  }).join('') : '<p>来店記録はまだありません。</p>';
+  document.getElementById('v-date').value = new Date().toISOString().slice(0,10);
+  show('view-detail');
+}
+document.getElementById('q').addEventListener('input', renderList);
+document.getElementById('btn-add-cust').addEventListener('click', function(){ show('view-newcust'); });
+document.getElementById('nc-cancel').addEventListener('click', function(){ show('view-list'); });
+document.getElementById('nc-save').addEventListener('click', function(){
+  var name = document.getElementById('nc-name').value.trim(); if(!name){ document.getElementById('nc-name').focus(); return; }
+  var nid = data.reduce(function(m,c){ return Math.max(m,c.id); }, 0) + 1;
+  data.unshift({id:nid, name:name, kana:document.getElementById('nc-kana').value.trim(), tel:document.getElementById('nc-tel').value.trim(), pref:document.getElementById('nc-pref').value.trim(), caution:document.getElementById('nc-caution').value.trim(), visits:[]});
+  save(); renderList(); show('view-list');
+});
+document.getElementById('btn-back').addEventListener('click', function(){ renderList(); show('view-list'); });
+document.getElementById('v-save').addEventListener('click', function(){
+  var c = data.find(function(x){ return x.id === currentId; }); if(!c) return;
+  c.visits.unshift({date:document.getElementById('v-date').value, menu:document.getElementById('v-menu').value, staff:document.getElementById('v-staff').value.trim(), note:document.getElementById('v-note').value.trim(), next:document.getElementById('v-next').value.trim()});
+  save(); openDetail(currentId);
+});
+document.getElementById('btn-csv').addEventListener('click', function(){
+  var rows = [['名前','ふりがな','電話','好み','注意点','来店日','メニュー','担当','内容メモ','次回への申し送り']];
+  data.forEach(function(c){
+    if(!c.visits.length){ rows.push([c.name,c.kana,c.tel,c.pref,c.caution,'','','','','']); }
+    c.visits.forEach(function(v){ rows.push([c.name,c.kana,c.tel,c.pref,c.caution,v.date,v.menu,v.staff,v.note,v.next]); });
+  });
+  var csv = rows.map(function(r){ return r.map(function(x){ return '"' + String(x == null ? '' : x).replace(/"/g,'""') + '"'; }).join(','); }).join('\r\n');
+  var blob = new Blob(['\ufeff' + csv], {type:'text/csv'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'salon-karte.csv'; a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById('btn-reset').addEventListener('click', function(){
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  load(); renderList(); show('view-list');
+});
+load(); renderList();
+</script>
+</body>
+</html>
