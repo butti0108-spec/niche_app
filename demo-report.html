@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>売上レポート（作例）｜集計・グラフ・帳票</title>
+<style>
+  :root{--accent:#565a9e;--accent-deep:#3e4176;--bg:#f4f4f8;--surface:#fff;--ink:#2a2c3a;--sub:#6d7089;--line:#dcdce8;--chip:#e8e8f2;--bar:#b9bce0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Zen Kaku Gothic New",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px 48px}
+  header{padding:22px 0 6px}
+  .demo-badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent-deep);border:1px solid var(--accent);border-radius:999px;padding:2px 12px;background:#fff}
+  h1{font-size:26px;margin:8px 0 2px}
+  h2{font-size:20px;margin:4px 0 8px}
+  .catch{color:var(--sub);margin:0 0 6px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:10px 0 4px}
+  input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .btn{display:inline-block;width:100%;text-align:center;background:var(--accent);color:#fff;font-weight:700;font-size:16px;border:none;border-radius:999px;padding:13px 20px;cursor:pointer;margin-top:14px}
+  .btn.sub{background:#fff;color:var(--accent-deep);border:1px solid var(--accent)}
+  .btn.small{width:auto;padding:8px 18px;font-size:14px;margin-top:8px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+  .toolbar .btn{flex:1;min-width:150px}
+  .hidden{display:none}
+  .note{font-size:13px;color:var(--sub)}
+  footer{margin-top:28px;font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px}
+  .statgrid{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{flex:1;min-width:100px;background:var(--chip);border-radius:12px;padding:10px 12px;text-align:center}
+  .stat .lb{font-size:12px;font-weight:700;color:var(--sub)}
+  .stat .vl{font-size:24px;font-weight:700;line-height:1.3}
+  .stat .vl small{font-size:13px;font-weight:700;color:var(--sub)}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:13px;color:var(--sub)}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  tr.total td{border-top:2px solid var(--accent);border-bottom:none;font-weight:700;font-size:16px}
+  .chart{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:22px}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .bar-val{font-size:11px;font-weight:700;color:var(--sub);margin-bottom:4px;white-space:nowrap}
+  .bar{width:70%;max-width:52px;background:var(--bar);border-radius:6px 6px 0 0;min-height:4px}
+  .bar.now{background:var(--accent)}
+  .bar-lb{font-size:12px;color:var(--sub);margin-top:6px}
+  .bar-col.now .bar-lb{font-weight:700;color:var(--accent-deep)}
+  .bar-col.now .bar-val{color:var(--accent-deep)}
+  .rec{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
+  .rec .dt{font-size:13px;color:var(--sub);white-space:nowrap}
+  .rec .mn{font-weight:700;flex:1}
+  .rec .am{font-weight:700;white-space:nowrap}
+  .del{flex:none;background:#fff;color:#b3352c;border:1px solid #d9a49e;border-radius:999px;font-size:13px;font-weight:700;padding:5px 12px;cursor:pointer}
+  .report-head{border-bottom:3px double var(--accent);padding-bottom:8px;margin-bottom:10px}
+  .report-head .shop{font-size:20px;font-weight:700}
+  .report-head .meta{font-size:13px;color:var(--sub)}
+  @media print{
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .noprint{display:none !important}
+    #report-card{border:none;border-radius:0;margin:0;padding:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="noprint">
+  <span class="demo-badge">作例 ― 架空のお店のデータです</span>
+  <h1>売上レポート</h1>
+  <p class="catch">集計・グラフ・帳票 ― 日々の記録を入れると、合計やグラフがその場で変わる形です。</p>
+</header>
+
+<!-- 今月の集計 -->
+<div class="card noprint">
+  <h2>今月の集計（<span id="sum-month"></span>）</h2>
+  <div class="statgrid">
+    <div class="stat"><div class="lb">今月の合計</div><div class="vl" id="sum-total">―</div></div>
+    <div class="stat"><div class="lb">件数</div><div class="vl" id="sum-count">―</div></div>
+    <div class="stat"><div class="lb">平均単価</div><div class="vl" id="sum-avg">―</div></div>
+  </div>
+  <p class="note" style="margin:10px 0 0">下の「日々の記録」を追加・削除すると、この数字も連動して変わります。</p>
+</div>
+
+<!-- メニュー別集計 -->
+<div class="card noprint">
+  <h2>メニュー別の集計（今月）</h2>
+  <div id="menu-breakdown"></div>
+</div>
+
+<!-- 月別グラフ -->
+<div class="card noprint">
+  <h2>月別の売上（直近6か月）</h2>
+  <div class="chart" id="chart"></div>
+  <p class="note" style="margin:6px 0 0">濃い色のバーが今月です。今月の記録を変えると、今月のバーも一緒に変わります。</p>
+</div>
+
+<!-- 日々の記録 -->
+<div class="card noprint">
+  <h2>日々の記録（今月）</h2>
+  <div id="rec-list"></div>
+  <label>日付</label><input id="r-date" type="date">
+  <label>メニュー</label>
+  <select id="r-menu"></select>
+  <label>金額（円）</label><input id="r-amount" type="number" min="0" step="100" placeholder="例：8500">
+  <button class="btn" id="r-save" type="button">記録を追加する</button>
+  <div class="toolbar">
+    <button class="btn sub" id="btn-csv" type="button">CSVで書き出す</button>
+  </div>
+  <p class="note">過去の日付で追加すると、その月の集計とグラフに反映されます。試しに入力した内容は、この端末の中だけに保存されます。</p>
+</div>
+
+<!-- 帳票の見本 -->
+<div class="card" id="report-card">
+  <div class="report-head">
+    <div class="shop">サロン・ルミエール</div>
+    <div class="meta">月次売上レポート（<span id="rep-month"></span>）</div>
+  </div>
+  <div id="report-body"></div>
+  <button class="btn sub noprint" id="btn-print" type="button">このレポートを印刷する（PDF保存もできます）</button>
+  <p class="note noprint" style="margin:8px 0 0">印刷の画面では、このレポートだけが印刷用レイアウトで表示されます。送信先で「PDFに保存」を選ぶと、帳票PDFとして保存できます。</p>
+</div>
+
+<div class="card noprint">
+  <p class="note" style="margin:0">この作例は、はじめはサンプルデータが入っています。ご自身で追加した内容はこの端末に保存されます。最初の状態に戻す時は、下のボタンを押してください。</p>
+  <button class="btn sub small" id="btn-reset" type="button">サンプルの状態に戻す</button>
+</div>
+
+<footer class="noprint">
+  <p>これはアーチデザイン工房の作例です。お客様の実物ではなく、架空のお店・架空のデータで作っています。項目・色・レイアウトは、ご用途に合わせて変更できます。</p>
+</footer>
+</div>
+
+<script>
+var KEY = 'demo-report-v1';
+var MENUS = [
+  {name:'カット', price:4500},
+  {name:'カット＋カラー', price:12000},
+  {name:'カラー', price:8500},
+  {name:'パーマ', price:10000},
+  {name:'トリートメント', price:5500},
+  {name:'ヘッドスパ', price:4000}
+];
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function ymOf(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+function dateStr(y, m, d){ return y + '-' + pad(m) + '-' + pad(d); }
+/* サンプルデータは、開いた日を「今月」として、直近6か月分を決まった並びで生成します */
+function generateSample(){
+  var seed = 20261225;
+  function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  var now = new Date();
+  var records = [], id = 1;
+  for(var back = 5; back >= 0; back--){
+    var base = new Date(now.getFullYear(), now.getMonth() - back, 1);
+    var y = base.getFullYear(), m = base.getMonth() + 1;
+    var lastDay = new Date(y, m, 0).getDate();
+    var maxDay = (back === 0) ? now.getDate() : lastDay;
+    var count = (back === 0) ? 10 : 8 + Math.floor(rnd() * 5);
+    var usedDays = {};
+    for(var i = 0; i < count; i++){
+      var day = 1 + Math.floor(rnd() * maxDay);
+      while(usedDays[day]){ day = day % maxDay + 1; }
+      usedDays[day] = true;
+      var menu = MENUS[Math.floor(rnd() * MENUS.length)];
+      var adj = [0, 0, 500, -500, 1000][Math.floor(rnd() * 5)];
+      var amount = Math.max(1000, menu.price + adj);
+      records.push({id:id++, date:dateStr(y, m, day), menu:menu.name, amount:amount});
+    }
+  }
+  records.sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+  records.forEach(function(r, i){ r.id = i + 1; });
+  return records;
+}
+var data;
+function load(){ try{ var raw = localStorage.getItem(KEY); data = raw ? JSON.parse(raw) : generateSample(); }catch(e){ data = generateSample(); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function yen(n){ return n.toLocaleString('ja-JP') + '円'; }
+function nowYm(){ return ymOf(new Date()); }
+function monthRecords(ym){ return data.filter(function(r){ return r.date.slice(0,7) === ym; }); }
+function sumOf(list){ return list.reduce(function(s, r){ return s + r.amount; }, 0); }
+function monthLabel(ym){ var p = ym.split('-'); return Number(p[0]) + '年' + Number(p[1]) + '月'; }
+function recentMonths(){
+  var out = [], now = new Date();
+  for(var back = 5; back >= 0; back--){ out.push(ymOf(new Date(now.getFullYear(), now.getMonth() - back, 1))); }
+  return out;
+}
+function renderSummary(){
+  var ym = nowYm(), list = monthRecords(ym);
+  var total = sumOf(list);
+  document.getElementById('sum-month').textContent = monthLabel(ym);
+  document.getElementById('sum-total').innerHTML = total.toLocaleString('ja-JP') + '<small> 円</small>';
+  document.getElementById('sum-count').innerHTML = list.length + '<small> 件</small>';
+  document.getElementById('sum-avg').innerHTML = (list.length ? Math.round(total / list.length).toLocaleString('ja-JP') : '0') + '<small> 円</small>';
+}
+function renderBreakdown(){
+  var list = monthRecords(nowYm());
+  var byMenu = {};
+  list.forEach(function(r){ if(!byMenu[r.menu]) byMenu[r.menu] = {count:0, total:0}; byMenu[r.menu].count++; byMenu[r.menu].total += r.amount; });
+  var names = Object.keys(byMenu).sort(function(a,b){ return byMenu[b].total - byMenu[a].total; });
+  var box = document.getElementById('menu-breakdown');
+  if(!names.length){ box.innerHTML = '<p>今月の記録はまだありません。</p>'; return; }
+  var html = '<table><tr><th>メニュー</th><th class="num">件数</th><th class="num">合計</th></tr>';
+  names.forEach(function(n){ html += '<tr><td>' + esc(n) + '</td><td class="num">' + byMenu[n].count + '件</td><td class="num">' + yen(byMenu[n].total) + '</td></tr>'; });
+  html += '<tr class="total"><td>合計</td><td class="num">' + list.length + '件</td><td class="num">' + yen(sumOf(list)) + '</td></tr></table>';
+  box.innerHTML = html;
+}
+function renderChart(){
+  var months = recentMonths();
+  var totals = months.map(function(ym){ return sumOf(monthRecords(ym)); });
+  var max = Math.max.apply(null, totals.concat([1]));
+  var box = document.getElementById('chart');
+  box.innerHTML = months.map(function(ym, i){
+    var h = Math.max(4, Math.round(totals[i] / max * 100));
+    var isNow = (ym === nowYm());
+    return '<div class="bar-col' + (isNow ? ' now' : '') + '"><div class="bar-val">' + (totals[i] ? Math.round(totals[i] / 1000) + '千円' : '0円') + '</div>' +
+      '<div class="bar' + (isNow ? ' now' : '') + '" style="height:' + h + '%"></div>' +
+      '<div class="bar-lb">' + Number(ym.split('-')[1]) + '月</div></div>';
+  }).join('');
+}
+function renderRecords(){
+  var list = monthRecords(nowYm()).slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; });
+  var box = document.getElementById('rec-list');
+  if(!list.length){ box.innerHTML = '<p>今月の記録はまだありません。下のフォームから追加できます。</p>'; return; }
+  box.innerHTML = list.map(function(r){
+    return '<div class="rec"><span class="dt">' + esc(r.date.slice(5).replace('-','/')) + '</span>' +
+      '<span class="mn">' + esc(r.menu) + '</span><span class="am">' + yen(r.amount) + '</span>' +
+      '<button class="del" type="button" data-id="' + r.id + '">削除</button></div>';
+  }).join('');
+  box.querySelectorAll('.del').forEach(function(b){
+    b.addEventListener('click', function(){
+      data = data.filter(function(r){ return r.id !== Number(b.getAttribute('data-id')); });
+      save(); renderAll();
+    });
+  });
+}
+function renderReport(){
+  var ym = nowYm(), list = monthRecords(ym);
+  var total = sumOf(list);
+  document.getElementById('rep-month').textContent = monthLabel(ym);
+  var byMenu = {};
+  list.forEach(function(r){ if(!byMenu[r.menu]) byMenu[r.menu] = {count:0, total:0}; byMenu[r.menu].count++; byMenu[r.menu].total += r.amount; });
+  var names = Object.keys(byMenu).sort(function(a,b){ return byMenu[b].total - byMenu[a].total; });
+  var html = '<table>' +
+    '<tr><th>今月の合計</th><td class="num"><b>' + yen(total) + '</b></td></tr>' +
+    '<tr><th>件数</th><td class="num">' + list.length + '件</td></tr>' +
+    '<tr><th>平均単価</th><td class="num">' + (list.length ? yen(Math.round(total / list.length)) : '―') + '</td></tr></table>';
+  html += '<h3 style="margin:16px 0 4px;font-size:16px">メニュー別の内訳</h3>';
+  if(names.length){
+    html += '<table><tr><th>メニュー</th><th class="num">件数</th><th class="num">合計</th><th class="num">割合</th></tr>';
+    names.forEach(function(n){
+      var pct = total ? Math.round(byMenu[n].total / total * 100) : 0;
+      html += '<tr><td>' + esc(n) + '</td><td class="num">' + byMenu[n].count + '件</td><td class="num">' + yen(byMenu[n].total) + '</td><td class="num">' + pct + '%</td></tr>';
+    });
+    html += '<tr class="total"><td>合計</td><td class="num">' + list.length + '件</td><td class="num">' + yen(total) + '</td><td class="num">100%</td></tr></table>';
+  } else { html += '<p>今月の記録はまだありません。</p>'; }
+  html += '<h3 style="margin:16px 0 4px;font-size:16px">月別の推移（直近6か月）</h3><table><tr><th>月</th><th class="num">件数</th><th class="num">合計</th></tr>';
+  recentMonths().forEach(function(m2){
+    var l2 = monthRecords(m2);
+    html += '<tr><td>' + monthLabel(m2) + '</td><td class="num">' + l2.length + '件</td><td class="num">' + yen(sumOf(l2)) + '</td></tr>';
+  });
+  html += '</table>';
+  document.getElementById('report-body').innerHTML = html;
+}
+function renderAll(){ renderSummary(); renderBreakdown(); renderChart(); renderRecords(); renderReport(); }
+var menuSel = document.getElementById('r-menu');
+menuSel.innerHTML = MENUS.map(function(m){ return '<option>' + esc(m.name) + '</option>'; }).join('');
+menuSel.addEventListener('change', function(){
+  var m = MENUS.find(function(x){ return x.name === menuSel.value; });
+  if(m && !document.getElementById('r-amount').value) document.getElementById('r-amount').value = m.price;
+});
+document.getElementById('r-date').value = new Date().toISOString().slice(0,10);
+document.getElementById('r-save').addEventListener('click', function(){
+  var date = document.getElementById('r-date').value;
+  var amount = parseInt(document.getElementById('r-amount').value, 10);
+  if(!date){ document.getElementById('r-date').focus(); return; }
+  if(isNaN(amount) || amount < 0){ document.getElementById('r-amount').focus(); return; }
+  var nid = data.reduce(function(mx, r){ return Math.max(mx, r.id); }, 0) + 1;
+  data.push({id:nid, date:date, menu:menuSel.value, amount:amount});
+  save(); renderAll();
+});
+document.getElementById('btn-print').addEventListener('click', function(){ window.print(); });
+document.getElementById('btn-csv').addEventListener('click', function(){
+  var rows = [['日付','メニュー','金額']];
+  data.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; }).forEach(function(r){ rows.push([r.date, r.menu, r.amount]); });
+  var csv = rows.map(function(r){ return r.map(function(x){ return '"' + String(x == null ? '' : x).replace(/"/g,'""') + '"'; }).join(','); }).join('\r\n');
+  var blob = new Blob(['\ufeff' + csv], {type:'text/csv'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sales-records.csv'; a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById('btn-reset').addEventListener('click', function(){
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  load(); renderAll();
+});
+load(); renderAll();
+</script>
+</body>
+</html>
