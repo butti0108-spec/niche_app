@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在庫管理ノート（作例）｜在庫管理</title>
+<style>
+  :root{--accent:#4a6fa5;--accent-deep:#35547e;--bg:#f3f6f9;--surface:#fff;--ink:#26313d;--sub:#68788a;--line:#d9e2ec;--chip:#e3ecf5;--warn:#b3352c;--warn-bg:#fdeeee}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Zen Kaku Gothic New",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px 48px}
+  header{padding:22px 0 6px}
+  .demo-badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent-deep);border:1px solid var(--accent);border-radius:999px;padding:2px 12px;background:#fff}
+  h1{font-size:26px;margin:8px 0 2px}
+  .catch{color:var(--sub);margin:0 0 6px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:10px 0 4px}
+  input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:64px}
+  .btn{display:inline-block;width:100%;text-align:center;background:var(--accent);color:#fff;font-weight:700;font-size:16px;border:none;border-radius:999px;padding:13px 20px;cursor:pointer;margin-top:14px}
+  .btn.sub{background:#fff;color:var(--accent-deep);border:1px solid var(--accent)}
+  .btn.small{width:auto;padding:8px 18px;font-size:14px;margin-top:8px}
+  .item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+  .item.low{border-color:var(--warn);background:var(--warn-bg)}
+  .item .nm{font-size:18px;font-weight:700}
+  .item .meta{font-size:13px;color:var(--sub)}
+  .chip{display:inline-block;background:var(--chip);color:var(--accent-deep);border-radius:999px;font-size:12px;padding:1px 10px;margin:2px 4px 2px 0}
+  .chip.warn{background:var(--warn);color:#fff;font-weight:700}
+  .stockrow{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+  .stocknum{font-size:30px;font-weight:700;line-height:1.1}
+  .stocknum .unit{font-size:15px;font-weight:700;color:var(--sub);margin-left:2px}
+  .stepper{display:flex;gap:8px;margin-left:auto}
+  .stepbtn{min-width:104px;padding:11px 10px;font-size:15px;font-weight:700;border-radius:999px;cursor:pointer;border:1px solid var(--accent);background:#fff;color:var(--accent-deep)}
+  .stepbtn.plus{background:var(--accent);color:#fff}
+  .stepbtn:disabled{opacity:.35;cursor:default}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+  .toolbar .btn{flex:1;min-width:150px}
+  .hidden{display:none}
+  .note{font-size:13px;color:var(--sub)}
+  footer{margin-top:28px;font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px}
+  .backlink{display:inline-block;margin:6px 0 0;color:var(--accent-deep);font-weight:700;cursor:pointer;background:none;border:none;font-size:15px;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="demo-badge">作例 ― 架空のお店のデータです</span>
+  <h1>在庫管理ノート</h1>
+  <p class="catch">在庫管理 ― 入庫と出庫をボタンで記録して、少なくなった品目がひと目で分かる形です。</p>
+</header>
+
+<!-- 一覧画面 -->
+<div id="view-list">
+  <div class="card" id="low-summary"></div>
+  <div class="card">
+    <label for="q">品目を検索（品名）</label>
+    <input id="q" type="search" placeholder="例：コーヒー">
+    <div class="toolbar">
+      <button class="btn sub" id="btn-add-item" type="button">＋ 新しい品目を追加</button>
+      <button class="btn sub" id="btn-csv" type="button">CSVで書き出す</button>
+    </div>
+  </div>
+  <div id="item-list"></div>
+  <p class="note">「＋ 入庫」「− 出庫」のボタンで、その場で数が変わります。数が目安を下回ると、カードの色が変わって「そろそろ発注」と表示されます。試しに入力した内容は、この端末の中だけに保存されます。</p>
+</div>
+
+<!-- 品目追加フォーム -->
+<div id="view-additem" class="hidden">
+  <div class="card">
+    <h2 style="margin:4px 0 6px;font-size:20px">新しい品目の追加</h2>
+    <label>品名</label><input id="ni-name" type="text" placeholder="例：マヨネーズ">
+    <label>今の数</label><input id="ni-count" type="number" min="0" step="1" placeholder="例：10">
+    <label>単位</label><input id="ni-unit" type="text" placeholder="例：本・個・袋・パック">
+    <label>発注の目安（この数以下になったら「そろそろ発注」と表示）</label><input id="ni-limit" type="number" min="0" step="1" placeholder="例：3">
+    <button class="btn" id="ni-save" type="button">追加する</button>
+    <button class="btn sub" id="ni-cancel" type="button">戻る</button>
+  </div>
+</div>
+
+<div class="card">
+  <p class="note" style="margin:0">この作例は、はじめはサンプルデータが入っています。ご自身で追加した内容はこの端末に保存されます。最初の状態に戻す時は、下のボタンを押してください。</p>
+  <button class="btn sub small" id="btn-reset" type="button">サンプルの状態に戻す</button>
+</div>
+
+<footer>
+  <p>これはアーチデザイン工房の作例です。お客様の実物ではなく、架空のお店のデータで作っています。項目・色・レイアウトは、ご用途に合わせて変更できます。</p>
+</footer>
+</div>
+
+<script>
+var KEY = 'demo-stock-v1';
+var SAMPLE = [
+  {id:1, name:'コーヒー豆', count:8, unit:'袋', limit:3},
+  {id:2, name:'砂糖', count:12, unit:'袋', limit:4},
+  {id:3, name:'紙コップ', count:35, unit:'個', limit:50},
+  {id:4, name:'ペーパータオル', count:2, unit:'パック', limit:5},
+  {id:5, name:'食器用洗剤', count:6, unit:'本', limit:2},
+  {id:6, name:'ハンドソープ', count:1, unit:'本', limit:3},
+  {id:7, name:'レジ袋', count:120, unit:'枚', limit:100},
+  {id:8, name:'コピー用紙', count:3, unit:'パック', limit:2},
+  {id:9, name:'単三電池', count:9, unit:'パック', limit:4},
+  {id:10, name:'ゴミ袋（45リットル）', count:15, unit:'枚', limit:10}
+];
+var data;
+function load(){ try{ var raw = localStorage.getItem(KEY); data = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SAMPLE)); }catch(e){ data = JSON.parse(JSON.stringify(SAMPLE)); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function show(id){ ['view-list','view-additem'].forEach(function(v){ document.getElementById(v).classList.toggle('hidden', v !== id); }); window.scrollTo(0,0); }
+function isLow(it){ return it.count <= it.limit; }
+function renderSummary(){
+  var lows = data.filter(isLow);
+  var box = document.getElementById('low-summary');
+  if(!lows.length){
+    box.innerHTML = '<p style="margin:0"><b>発注の目安を下回っている品目はありません。</b><br><span class="note">数が目安以下になった品目は、ここにまとめて表示されます。</span></p>';
+    return;
+  }
+  box.innerHTML = '<p style="margin:0 0 6px"><b>そろそろ発注の品目：' + lows.length + '品目</b></p>' +
+    lows.map(function(it){ return '<span class="chip warn">' + esc(it.name) + '（残り ' + it.count + esc(it.unit) + '）</span>'; }).join('');
+}
+function renderList(){
+  var q = document.getElementById('q').value.trim();
+  var box = document.getElementById('item-list');
+  var items = data.filter(function(it){ return !q || it.name.indexOf(q) >= 0; });
+  items = items.slice().sort(function(a,b){ return (isLow(b) ? 1 : 0) - (isLow(a) ? 1 : 0); });
+  renderSummary();
+  if(!items.length){ box.innerHTML = '<div class="card"><p>該当する品目がありません。</p></div>'; return; }
+  box.innerHTML = items.map(function(it){
+    var low = isLow(it);
+    return '<div class="item' + (low ? ' low' : '') + '" data-id="' + it.id + '">' +
+      '<span class="nm">' + esc(it.name) + '</span>' + (low ? ' <span class="chip warn">そろそろ発注</span>' : '') + '<br>' +
+      '<span class="meta">発注の目安：' + it.limit + esc(it.unit) + '以下になったら発注</span>' +
+      '<div class="stockrow"><span class="stocknum">' + it.count + '<span class="unit">' + esc(it.unit) + '</span></span>' +
+      '<span class="stepper">' +
+      '<button class="stepbtn minus" type="button" data-id="' + it.id + '"' + (it.count <= 0 ? ' disabled' : '') + '>− 出庫</button>' +
+      '<button class="stepbtn plus" type="button" data-id="' + it.id + '">＋ 入庫</button>' +
+      '</span></div></div>';
+  }).join('');
+  box.querySelectorAll('.stepbtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var it = data.find(function(x){ return x.id === Number(b.getAttribute('data-id')); }); if(!it) return;
+      if(b.classList.contains('plus')){ it.count += 1; }
+      else { it.count = Math.max(0, it.count - 1); }
+      save(); renderList();
+    });
+  });
+}
+document.getElementById('q').addEventListener('input', renderList);
+document.getElementById('btn-add-item').addEventListener('click', function(){ show('view-additem'); });
+document.getElementById('ni-cancel').addEventListener('click', function(){ show('view-list'); });
+document.getElementById('ni-save').addEventListener('click', function(){
+  var name = document.getElementById('ni-name').value.trim(); if(!name){ document.getElementById('ni-name').focus(); return; }
+  var count = parseInt(document.getElementById('ni-count').value, 10); if(isNaN(count) || count < 0) count = 0;
+  var limit = parseInt(document.getElementById('ni-limit').value, 10); if(isNaN(limit) || limit < 0) limit = 0;
+  var unit = document.getElementById('ni-unit').value.trim() || '個';
+  var nid = data.reduce(function(m,it){ return Math.max(m,it.id); }, 0) + 1;
+  data.push({id:nid, name:name, count:count, unit:unit, limit:limit});
+  document.getElementById('ni-name').value = ''; document.getElementById('ni-count').value = ''; document.getElementById('ni-unit').value = ''; document.getElementById('ni-limit').value = '';
+  save(); renderList(); show('view-list');
+});
+document.getElementById('btn-csv').addEventListener('click', function(){
+  var rows = [['品名','現在庫数','単位','発注の目安','状態']];
+  data.forEach(function(it){ rows.push([it.name, it.count, it.unit, it.limit, isLow(it) ? 'そろそろ発注' : 'じゅうぶん']); });
+  var csv = rows.map(function(r){ return r.map(function(x){ return '"' + String(x == null ? '' : x).replace(/"/g,'""') + '"'; }).join(','); }).join('\r\n');
+  var blob = new Blob(['\ufeff' + csv], {type:'text/csv'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'stock-list.csv'; a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById('btn-reset').addEventListener('click', function(){
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  load(); renderList(); show('view-list');
+});
+load(); renderList();
+</script>
+</body>
+</html>
