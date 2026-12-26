@@ -61,7 +61,7 @@
     </div>
   </div>
   <div id="item-list"></div>
-  <p class="note">「＋ 入庫」「− 出庫」のボタンで、その場で数が変わります。数が目安を下回ると、カードの色が変わって「そろそろ発注」と表示されます。試しに入力した内容は、この端末の中だけに保存されます。</p>
+  <p class="note">「＋ 入庫」「− 出庫」のボタンで、その場で数が変わります。数が目安以下になると、カードの色が変わって「そろそろ発注」と表示されます。試しに入力した内容は、この端末の中だけに保存されます。</p>
 </div>
 
 <!-- 品目追加フォーム -->
@@ -110,11 +110,13 @@ function isLow(it){ return it.count <= it.limit; }
 function renderSummary(){
   var lows = data.filter(isLow);
   var box = document.getElementById('low-summary');
+  var q = document.getElementById('q').value.trim();
+  var scope = q ? '<br><span class="note">※この集計は、検索の絞り込みに関係なく、全品目を対象にした数字です。</span>' : '';
   if(!lows.length){
-    box.innerHTML = '<p style="margin:0"><b>発注の目安を下回っている品目はありません。</b><br><span class="note">数が目安以下になった品目は、ここにまとめて表示されます。</span></p>';
+    box.innerHTML = '<p style="margin:0"><b>発注の目安以下になっている品目はありません。</b><br><span class="note">数が目安以下になった品目は、ここにまとめて表示されます。</span>' + scope + '</p>';
     return;
   }
-  box.innerHTML = '<p style="margin:0 0 6px"><b>そろそろ発注の品目：' + lows.length + '品目</b></p>' +
+  box.innerHTML = '<p style="margin:0 0 6px"><b>そろそろ発注の品目：' + lows.length + '品目</b>' + scope + '</p>' +
     lows.map(function(it){ return '<span class="chip warn">' + esc(it.name) + '（残り ' + it.count + esc(it.unit) + '）</span>'; }).join('');
 }
 function renderList(){

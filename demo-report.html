@@ -61,6 +61,7 @@
   .rec .mn{font-weight:700;flex:1}
   .rec .am{font-weight:700;white-space:nowrap}
   .del{flex:none;background:#fff;color:#b3352c;border:1px solid #d9a49e;border-radius:999px;font-size:13px;font-weight:700;padding:5px 12px;cursor:pointer}
+  .edit{flex:none;background:#fff;color:var(--accent-deep);border:1px solid var(--accent);border-radius:999px;font-size:13px;font-weight:700;padding:5px 12px;cursor:pointer}
   .report-head{border-bottom:3px double var(--accent);padding-bottom:8px;margin-bottom:10px}
   .report-head .shop{font-size:20px;font-weight:700}
   .report-head .meta{font-size:13px;color:var(--sub)}
@@ -120,17 +121,20 @@
 
 <!-- 日々の記録 -->
 <div class="card noprint">
-  <h2>日々の記録（今月）</h2>
+  <h2>日々の記録</h2>
+  <label>表示する月</label>
+  <select id="r-month"></select>
   <div id="rec-list"></div>
   <label>日付</label><input id="r-date" type="date">
   <label>メニュー</label>
   <select id="r-menu"></select>
   <label>金額（円）</label><input id="r-amount" type="number" min="0" step="100" placeholder="例：8500">
   <button class="btn" id="r-save" type="button">記録を追加する</button>
+  <button class="btn sub hidden" id="r-cancel-edit" type="button">編集をやめる</button>
   <div class="toolbar">
     <button class="btn sub" id="btn-csv" type="button">CSVで書き出す</button>
   </div>
-  <p class="note">過去の日付で追加すると、その月の集計とグラフに反映されます。試しに入力した内容は、この端末の中だけに保存されます。</p>
+  <p class="note">過去の日付で追加すると、その月の集計とグラフに反映されます。「表示する月」を切り替えると、過去の月の記録も開いて、編集・削除ができます。試しに入力した内容は、この端末の中だけに保存されます。</p>
 </div>
 
 <!-- 帳票の見本 -->
@@ -293,18 +297,51 @@ function renderLine(){
   svg += '</svg>';
   document.getElementById('line-chart').innerHTML = svg;
 }
+var viewYm = null;
+var editId = null;
+function renderMonthOptions(){
+  var sel = document.getElementById('r-month');
+  var seen = {};
+  recentMonths().forEach(function(ym){ seen[ym] = true; });
+  data.forEach(function(r){ seen[r.date.slice(0,7)] = true; });
+  var months = Object.keys(seen).sort().reverse();
+  if(!viewYm || !seen[viewYm]) viewYm = nowYm();
+  sel.innerHTML = months.map(function(ym){ return '<option value="' + ym + '"' + (ym === viewYm ? ' selected' : '') + '>' + monthLabel(ym) + (ym === nowYm() ? '（今月）' : '') + '</option>'; }).join('');
+}
+function endEdit(){
+  editId = null;
+  document.getElementById('r-save').textContent = '記録を追加する';
+  document.getElementById('r-cancel-edit').classList.add('hidden');
+}
+function startEdit(id){
+  var r = data.find(function(x){ return x.id === id; });
+  if(!r) return;
+  editId = id;
+  document.getElementById('r-date').value = r.date;
+  document.getElementById('r-menu').value = r.menu;
+  document.getElementById('r-amount').value = r.amount;
+  document.getElementById('r-save').textContent = '記録を更新する';
+  document.getElementById('r-cancel-edit').classList.remove('hidden');
+  document.getElementById('r-date').scrollIntoView({block:'center'});
+}
 function renderRecords(){
-  var list = monthRecords(nowYm()).slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; });
+  var list = monthRecords(viewYm || nowYm()).slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; });
   var box = document.getElementById('rec-list');
-  if(!list.length){ box.innerHTML = '<p>今月の記録はまだありません。下のフォームから追加できます。</p>'; return; }
+  if(!list.length){ box.innerHTML = '<p>この月の記録はまだありません。下のフォームから追加できます。</p>'; return; }
   box.innerHTML = list.map(function(r){
     return '<div class="rec"><span class="dt">' + esc(r.date.slice(5).replace('-','/')) + '</span>' +
       '<span class="mn">' + esc(r.menu) + '</span><span class="am">' + yen(r.amount) + '</span>' +
+      '<button class="edit" type="button" data-id="' + r.id + '">編集</button>' +
       '<button class="del" type="button" data-id="' + r.id + '">削除</button></div>';
   }).join('');
+  box.querySelectorAll('.edit').forEach(function(b){
+    b.addEventListener('click', function(){ startEdit(Number(b.getAttribute('data-id'))); });
+  });
   box.querySelectorAll('.del').forEach(function(b){
     b.addEventListener('click', function(){
-      data = data.filter(function(r){ return r.id !== Number(b.getAttribute('data-id')); });
+      var id = Number(b.getAttribute('data-id'));
+      if(editId === id) endEdit();
+      data = data.filter(function(r){ return r.id !== id; });
       save(); renderAll();
     });
   });
@@ -337,7 +374,7 @@ function renderReport(){
   html += '</table>';
   document.getElementById('report-body').innerHTML = html;
 }
-function renderAll(){ renderSummary(); renderBreakdown(); renderChart(); renderDonut(); renderLine(); renderRecords(); renderReport(); }
+function renderAll(){ renderSummary(); renderBreakdown(); renderChart(); renderDonut(); renderLine(); renderMonthOptions(); renderRecords(); renderReport(); }
 var menuSel = document.getElementById('r-menu');
 menuSel.innerHTML = MENUS.map(function(m){ return '<option>' + esc(m.name) + '</option>'; }).join('');
 menuSel.addEventListener('change', function(){
@@ -345,13 +382,26 @@ menuSel.addEventListener('change', function(){
   if(m && !document.getElementById('r-amount').value) document.getElementById('r-amount').value = m.price;
 });
 document.getElementById('r-date').value = new Date().toISOString().slice(0,10);
+document.getElementById('r-month').addEventListener('change', function(){
+  viewYm = this.value;
+  endEdit();
+  renderRecords();
+});
+document.getElementById('r-cancel-edit').addEventListener('click', function(){ endEdit(); });
 document.getElementById('r-save').addEventListener('click', function(){
   var date = document.getElementById('r-date').value;
   var amount = parseInt(document.getElementById('r-amount').value, 10);
   if(!date){ document.getElementById('r-date').focus(); return; }
   if(isNaN(amount) || amount < 0){ document.getElementById('r-amount').focus(); return; }
-  var nid = data.reduce(function(mx, r){ return Math.max(mx, r.id); }, 0) + 1;
-  data.push({id:nid, date:date, menu:menuSel.value, amount:amount});
+  if(editId !== null){
+    var target = data.find(function(r){ return r.id === editId; });
+    if(target){ target.date = date; target.menu = menuSel.value; target.amount = amount; }
+    endEdit();
+  } else {
+    var nid = data.reduce(function(mx, r){ return Math.max(mx, r.id); }, 0) + 1;
+    data.push({id:nid, date:date, menu:menuSel.value, amount:amount});
+  }
+  viewYm = date.slice(0,7);
   save(); renderAll();
 });
 document.getElementById('btn-print').addEventListener('click', function(){ window.print(); });
