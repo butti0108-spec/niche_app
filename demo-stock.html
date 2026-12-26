@@ -113,10 +113,10 @@ function renderSummary(){
   var q = document.getElementById('q').value.trim();
   var scope = q ? '<br><span class="note">※この集計は、検索の絞り込みに関係なく、全品目を対象にした数字です。</span>' : '';
   if(!lows.length){
-    box.innerHTML = '<p style="margin:0"><b>発注の目安以下になっている品目はありません。</b><br><span class="note">数が目安以下になった品目は、ここにまとめて表示されます。</span>' + scope + '</p>';
+    box.innerHTML = '<p style="margin:0"><b>全商品の中で、発注の目安以下になっている品目はありません。</b><br><span class="note">数が目安以下になった品目は、ここにまとめて表示されます。</span>' + scope + '</p>';
     return;
   }
-  box.innerHTML = '<p style="margin:0 0 6px"><b>そろそろ発注の品目：' + lows.length + '品目</b>' + scope + '</p>' +
+  box.innerHTML = '<p style="margin:0 0 6px"><b>全商品の中で、そろそろ発注の品目：' + lows.length + '品目</b>' + scope + '</p>' +
     lows.map(function(it){ return '<span class="chip warn">' + esc(it.name) + '（残り ' + it.count + esc(it.unit) + '）</span>'; }).join('');
 }
 function renderList(){
