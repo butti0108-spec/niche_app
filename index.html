@@ -2176,6 +2176,9 @@ section#price .guide-block .guide-btn { margin: 8px 0 12px; }
         #lpNavPanel { transform: none !important; }
         #lpNavPanel .lnp-close { display: none; }
         #lpNavHandle, #lpNavScrim { display: none !important; }
+        /* 常時表示のパネル（幅240px）の下に本文が潜らないよう、パネルのある側に本文の表示領域を確保する（2026-12-26 つぐ指摘・第4ラウンド） */
+        body:has(#lpNavPanel[data-side="right"]) { padding-right: 240px; }
+        body:has(#lpNavPanel[data-side="left"]) { padding-left: 240px; }
       }
       @media (max-width: 1199.98px) {
         #lpNavPanel[data-side="right"] { transform: translateX(106%); }
